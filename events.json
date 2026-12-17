@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "name": "freeCodeCamp",
+      "owner": "freeCodeCamp",
+      "description": "Learn to code for free with millions of people around the world.",
+      "url": "https://github.com/freeCodeCamp/freeCodeCamp",
+      "starredAt": "2025-11-18"
+    },
+    {
+      "name": "You-Dont-Know-JS",
+      "owner": "getify",
+      "description": "A book series on JavaScript, going deep into the core mechanisms of the language.",
+      "url": "https://github.com/getify/You-Dont-Know-JS",
+      "starredAt": "2025-09-04"
+    },
+    {
+      "name": "The Algorithms",
+      "owner": "TheAlgorithms",
+      "description": "Open-source implementations of algorithms in various programming languages.",
+      "url": "https://github.com/TheAlgorithms",
+      "starredAt": "2025-06-22"
+    }
+  ]
+}
