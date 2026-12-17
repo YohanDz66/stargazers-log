@@ -1,7 +1,32 @@
 const repositoryList = document.querySelector("#repository-list");
 const repositoryStatus = document.querySelector("#repository-status");
 
-function renderRepositories(repositories) {
+function isValidRepository(repository) {
+  if (!repository || typeof repository !== "object" || Array.isArray(repository)) {
+    return false;
+  }
+
+  const requiredTextFields = ["owner", "name", "description", "url", "starredAt"];
+  if (requiredTextFields.some(field => typeof repository[field] !== "string" || !repository[field].trim())) {
+    return false;
+  }
+
+  let url;
+  try {
+    url = new URL(repository.url);
+  } catch {
+    return false;
+  }
+
+  if (url.protocol !== "https:" || !/^\d{4}-\d{2}-\d{2}$/.test(repository.starredAt)) {
+    return false;
+  }
+
+  const date = new Date(`${repository.starredAt}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === repository.starredAt;
+}
+
+function renderRepositories(repositories, skippedCount) {
   repositoryList.replaceChildren();
 
   for (const repository of repositories) {
@@ -27,9 +52,17 @@ function renderRepositories(repositories) {
     repositoryList.append(item);
   }
 
-  repositoryStatus.textContent = repositories.length
-    ? `${repositories.length} starred repositories`
-    : "No starred repositories yet.";
+  if (skippedCount > 0) {
+    const repositoryCount = repositories.length
+      ? `${repositories.length} starred ${repositories.length === 1 ? "repository" : "repositories"}`
+      : "No valid starred repositories";
+    repositoryStatus.textContent = `${repositoryCount}. ${skippedCount} invalid ${skippedCount === 1 ? "entry was" : "entries were"} skipped.`;
+    console.warn(`Skipped ${skippedCount} invalid starred repository entries.`);
+  } else {
+    repositoryStatus.textContent = repositories.length
+      ? `${repositories.length} starred ${repositories.length === 1 ? "repository" : "repositories"}`
+      : "No starred repositories yet.";
+  }
 }
 
 async function loadRepositories() {
@@ -44,7 +77,8 @@ async function loadRepositories() {
       throw new Error("The repository data has an invalid format");
     }
 
-    renderRepositories(data.events);
+    const repositories = data.events.filter(isValidRepository);
+    renderRepositories(repositories, data.events.length - repositories.length);
   } catch (error) {
     console.error("Could not load starred repositories:", error);
     repositoryStatus.textContent = "Could not load repositories. Please try again later.";
